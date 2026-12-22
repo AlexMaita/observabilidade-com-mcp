@@ -1,0 +1,27 @@
+groups:
+  - name: passo-largo
+    rules:
+      - alert: RespostasComErro
+        expr: sum by (http_route) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[30s])) > 0.1
+        for: 5s
+        labels: { severity: critica }
+        annotations:
+          summary: 'A rota {{ $labels.http_route }} está respondendo com erro 5xx.'
+      - alert: RotaLenta
+        expr: histogram_quantile(0.95, sum by (http_route, le) (rate(http_server_request_duration_seconds_bucket[30s]))) > 3
+        for: 10s
+        labels: { severity: alta }
+        annotations:
+          summary: 'A rota {{ $labels.http_route }} está levando mais de 3 segundos.'
+      - alert: PoolDeConexoesCheio
+        expr: sum(db_client_connection_count) >= max(db_client_connection_max)
+        for: 10s
+        labels: { severity: critica }
+        annotations:
+          summary: 'Todas as conexões com o banco estão em uso há 10 segundos.'
+      - alert: LacoDeEventosParado
+        expr: nodejs_eventloop_delay_max_seconds > 0.5
+        for: 5s
+        labels: { severity: alta }
+        annotations:
+          summary: 'O laço de eventos ficou parado por mais de meio segundo.'

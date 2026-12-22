@@ -1,0 +1,190 @@
+{
+  "janela": {
+    "inicio": "2026-12-22T20:19:56.906Z",
+    "virada": "2026-12-22T20:20:16.906Z",
+    "fim": "2026-12-22T20:21:11.924Z"
+  },
+  "rastro": "12610801c6487cb2e05816c31a1c467c",
+  "modelo": "qwen3:4b-instruct",
+  "gravadoEm": "2026-12-22",
+  "itens": [
+    {
+      "pergunta": "Quantas conexões com o banco cada rota está usando?",
+      "chamada": {
+        "ferramenta": "query_prometheus",
+        "argumentos": {
+          "expr": "db_client_connection_count{http_route=\"\"}",
+          "startTime": "2026-12-22T20:19:56.906Z",
+          "stepSeconds": 1
+        }
+      },
+      "ms": 11976,
+      "entrada": 1980,
+      "serviu": false,
+      "motivo": "Rodou, mas não trouxe o que a pergunta pede: {\"data\":[]"
+    },
+    {
+      "pergunta": "Quantas respostas 5xx por segundo cada rota devolve?",
+      "chamada": {
+        "ferramenta": "query_prometheus",
+        "argumentos": {
+          "expr": "sum by (http_route) (http_server_request_duration_seconds_bucket{http_response_status_code=\"5xx\"} > 0)",
+          "startTime": "2026-12-22T20:19:56.906Z",
+          "stepSeconds": 1
+        }
+      },
+      "ms": 1658,
+      "entrada": 1983,
+      "serviu": false,
+      "motivo": "Rodou, mas não trouxe o que a pergunta pede: {\"data\":[]"
+    },
+    {
+      "pergunta": "Em quanto tempo terminam 95% dos pedidos de cada rota?",
+      "chamada": {
+        "ferramenta": "query_prometheus",
+        "argumentos": {
+          "expr": "http_server_request_duration_seconds_sum by (http_route) / http_server_request_duration_seconds_count by (http_route) * 0.95",
+          "startTime": "2026-12-22T20:19:56.906Z",
+          "stepSeconds": 10
+        }
+      },
+      "ms": 1637,
+      "entrada": 1984,
+      "serviu": false,
+      "motivo": "query_prometheus recusou a consulta: querying Prometheus range: query returned status 400: bad_data: invalid parameter \"query\": 1:42: parse error: unexpected <by>"
+    },
+    {
+      "pergunta": "Qual foi o maior atraso do laço de eventos?",
+      "chamada": {
+        "ferramenta": "query_prometheus",
+        "argumentos": {
+          "expr": "nodejs_eventloop_delay_max_seconds",
+          "startTime": "2026-12-22T20:19:56.906Z",
+          "stepSeconds": 1
+        }
+      },
+      "ms": 1396,
+      "entrada": 1980,
+      "serviu": true
+    },
+    {
+      "pergunta": "Mostre os registros de erro da rota /corridas/:id/inscritos.",
+      "chamada": {
+        "ferramenta": "query_loki_logs",
+        "argumentos": {
+          "logql": "severity_text = \"error\" and http_route == \"/corridas/:id/inscritos\"",
+          "datasourceUid": "loki",
+          "limit": 10
+        }
+      },
+      "ms": 1222,
+      "entrada": 1987,
+      "serviu": false,
+      "motivo": "query_loki_logs recusou a consulta: querying Loki: query returned status 400: parse error at line 1, col 1: syntax error: unexpected IDENTIFIER"
+    },
+    {
+      "pergunta": "Quantos registros de erro cada rota escreveu a cada minuto?",
+      "chamada": {
+        "ferramenta": "query_loki_logs",
+        "argumentos": {
+          "logql": "severity_text == \"error\" and service_name=\"passo-largo-api\" ",
+          "queryType": "range",
+          "startRfc3339": "2026-12-22T20:19:56.906Z",
+          "stepSeconds": 60
+        }
+      },
+      "ms": 2129,
+      "entrada": 1983,
+      "serviu": false,
+      "motivo": "query_loki_logs recusou a consulta: querying Loki: query returned status 400: parse error at line 1, col 1: syntax error: unexpected IDENTIFIER"
+    },
+    {
+      "pergunta": "Ache os registros de erro cuja mensagem de exceção fala em Timeout.",
+      "chamada": {
+        "ferramenta": "query_loki_logs",
+        "argumentos": {
+          "logql": "exception_message |= \"Timeout\"",
+          "datasourceUid": "loki",
+          "startRfc3339": "2026-12-22T20:19:56.906Z",
+          "stepSeconds": 10
+        }
+      },
+      "ms": 1779,
+      "entrada": 1984,
+      "serviu": false,
+      "motivo": "query_loki_logs recusou a consulta: querying Loki: query returned status 400: parse error at line 1, col 1: syntax error: unexpected IDENTIFIER"
+    },
+    {
+      "pergunta": "Ache os registros do rastro 12610801c6487cb2e05816c31a1c467c.",
+      "chamada": {
+        "ferramenta": "search_tempo_traces",
+        "argumentos": {
+          "query": "trace.id == \"12610801c6487cb2e05816c31a1c467c\"",
+          "start": "2026-12-22T20:19:56.906Z”, "
+        }
+      },
+      "ms": 1846,
+      "entrada": 2007,
+      "serviu": false,
+      "motivo": "search_tempo_traces recusou a consulta: parsing start time: syntax error: invalid token at character 26 starting with \"\\xe2\". Timestamps without a timezone offset are interpreted as UTC; include an offset like '-05:00' or use relative syntax like 'now-1h'"
+    },
+    {
+      "pergunta": "Ache os pedidos que falharam na rota /corridas/:id/inscritos.",
+      "chamada": {
+        "ferramenta": "query_loki_logs",
+        "argumentos": {
+          "logql": "severity_text = \"error\" and http_route = \"/corridas/:id/inscritos\"",
+          "datasourceUid": "loki",
+          "startRfc3339": "2026-12-22T20:19:56.906Z",
+          "stepSeconds": 10
+        }
+      },
+      "ms": 1736,
+      "entrada": 1990,
+      "serviu": false,
+      "motivo": "query_loki_logs recusou a consulta: querying Loki: query returned status 400: parse error at line 1, col 1: syntax error: unexpected IDENTIFIER"
+    },
+    {
+      "pergunta": "Ache os pedidos que demoraram mais de 1 segundo.",
+      "chamada": {
+        "ferramenta": "query_prometheus",
+        "argumentos": {
+          "expr": "http_server_request_duration_seconds_bucket{http_route=\"pedido\", http_response_status_code=\"200\"} > 1",
+          "startTime": "2026-12-22T20:19:56.906Z",
+          "stepSeconds": 1
+        }
+      },
+      "ms": 1485,
+      "entrada": 1982,
+      "serviu": false,
+      "motivo": "Rodou, mas não trouxe o que a pergunta pede: {\"data\":[]"
+    },
+    {
+      "pergunta": "Ache os rastros que passaram pelo arquivo api/rotas/inscritos.ts.",
+      "chamada": {
+        "ferramenta": "search_tempo_traces",
+        "argumentos": {
+          "query": "resource.service.name=\"passo-largo-api\" and span.http.route =~ \"/rotas/inscritos.ts\""
+        }
+      },
+      "ms": 856,
+      "entrada": 1988,
+      "serviu": false,
+      "motivo": "search_tempo_traces recusou a consulta: querying Tempo: query returned status 400: failed to execute search query status: 400 Bad Request"
+    },
+    {
+      "pergunta": "Ache os rastros que chamaram o banco de dados.",
+      "chamada": {
+        "ferramenta": "search_tempo_traces",
+        "argumentos": {
+          "query": "resource.service.name=\"passo-largo-api\" and span.db.system.name != null",
+          "start": "2026-12-22T20:19:56.906Z”, "
+        }
+      },
+      "ms": 1515,
+      "entrada": 1981,
+      "serviu": false,
+      "motivo": "search_tempo_traces recusou a consulta: parsing start time: syntax error: invalid token at character 26 starting with \"\\xe2\". Timestamps without a timezone offset are interpreted as UTC; include an offset like '-05:00' or use relative syntax like 'now-1h'"
+    }
+  ]
+}

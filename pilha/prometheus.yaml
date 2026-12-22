@@ -1,0 +1,10 @@
+global:
+  evaluation_interval: 5s
+
+# As métricas chegam por OTLP, empurradas pelo coletor. Não há nada para raspar.
+rule_files:
+  - /etc/prometheus/alertas.yaml
+
+storage:
+  tsdb:
+    out_of_order_time_window: 1m

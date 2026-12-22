@@ -1,0 +1,141 @@
+[
+  {
+    "name": "query_prometheus",
+    "description": "Query a PromQL-compatible datasource (Prometheus, Thanos, Mimir, Cloud Monitoring, etc.) using a PromQL expression. Returns data without opening a chart. Supports instant and range queries. Time: RFC3339 or relative expressions like 'now', 'now-1h'.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "datasourceUid": {
+          "type": "string",
+          "description": "The UID of the datasource to query. Omit to use the only or default Prometheus datasource"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The end time (default: now). Supported formats are RFC3339 or relative to now (e.g. 'now', 'now-1.5h', 'now-2h45m'). Valid time units are 'ns', 'us' (or 'µs'), 'ms', 's', 'm', 'h', 'd'."
+        },
+        "expr": {
+          "type": "string",
+          "description": "The PromQL expression to query"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "GCP project name to query (Cloud Monitoring datasources only). Overrides or substitutes the defaultProject configured on the datasource."
+        },
+        "queryType": {
+          "type": "string",
+          "description": "The type of query to use. Either 'range' or 'instant'"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The start time. Required if queryType is 'range', ignored if queryType is 'instant' Supported formats are RFC3339 or relative to now (e.g. 'now', 'now-1.5h', 'now-2h45m'). Valid time units are 'ns', 'us' (or 'µs'), 'ms', 's', 'm', 'h', 'd'."
+        },
+        "stepSeconds": {
+          "type": "integer",
+          "description": "The time series step size in seconds. Required if queryType is 'range', ignored if queryType is 'instant'"
+        }
+      },
+      "required": [
+        "expr"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "query_loki_logs",
+    "description": "Executes a log query against a Loki or VictoriaLogs datasource and returns matching log entries (or metric samples on Loki). Defaults to the last hour, a limit of 10 entries, and 'backward' direction (newest first). The `logql` parameter takes LogQL on Loki and LogsQL on VictoriaLogs (e.g., Loki: `{app=\"foo\"} |= \"error\"`; VictoriaLogs: `{app=\"foo\"} \"error\"`). To count matching log lines precisely, use a `count_over_time()` metric query with queryType='instant'. For broad queries that match many lines, set `format` to 'compact' to group results by stream and avoid repeating label metadata on every line. Query cost is the bytes scanned, which the index statistics for the stream selector over the same time range estimate before a broad selector or long time range is run. If this server enables the Loki cost guardrail, expensive queries are rejected before execution: query cost is bytes SCANNED, determined only by the stream selector and time range — line filters (|=) and parsers (| json) reduce what is returned, not what is scanned. Use a stream selector with at least one selective positive label matcher (never `{}`, `=~\".*\"`/`=~\".+\"`, or negative-only matchers), keep time ranges narrow; rejected queries return rewrite guidance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "datasourceUid": {
+          "type": "string",
+          "description": "The UID of the datasource to query. Omit to use the only or default Loki datasource"
+        },
+        "direction": {
+          "type": "string",
+          "description": "Optionally, the direction of the query: 'forward' (oldest first) or 'backward' (newest first, default)"
+        },
+        "endRfc3339": {
+          "type": "string",
+          "description": "Optionally, the end time of the query in RFC3339 format or relative time (e.g. 'now')"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "full",
+            "compact",
+            "loki"
+          ],
+          "description": "Output format for log (streams) queries: 'full' (default) returns every entry with its own label metadata; 'compact' groups lines by stream so each label set is emitted only once, substantially reducing response size for broad queries. Structured metadata keys that are constant within a stream appear once on the stream header; keys that vary across lines appear per-line. Ignored for metric queries. 'loki' returns Loki's query_range JSON, also for metric queries."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Optionally, the maximum number of log lines to return (default max: 100, configurable by MCP server).",
+          "default": 10
+        },
+        "logql": {
+          "type": "string",
+          "description": "The LogQL query to execute against Loki. This can be a simple label matcher or a complex query with filters, parsers, and expressions. Supports full LogQL syntax including label matchers, filter operators, pattern expressions, and pipeline operations."
+        },
+        "queryType": {
+          "type": "string",
+          "enum": [
+            "range",
+            "instant"
+          ],
+          "description": "Query type: 'range' (default) or 'instant'. Instant queries return a single value at one point in time. Range queries return values over a time window. Use 'instant' for metric queries when you want the current value. On VictoriaLogs, 'instant' returns the newest log lines from the hour before endRfc3339 (default now)."
+        },
+        "startRfc3339": {
+          "type": "string",
+          "description": "Optionally, the start time of the query in RFC3339 format or relative time (e.g. 'now-1h')"
+        },
+        "stepSeconds": {
+          "type": "integer",
+          "description": "Resolution step in seconds for range metric queries. When running metric queries with queryType='range', this controls the time resolution of the returned data points."
+        }
+      },
+      "required": [
+        "logql"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search_tempo_traces",
+    "description": "Search for traces using TraceQL queries. Returns each matching trace with its root service, root span name, start time and duration, and the span sets the query matched. Each span lists its ID, start time, duration and the attributes the query returned, as an object mapping attribute names to values.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "datasourceUid": {
+          "type": "string",
+          "description": "UID of the tempo datasource to query. Omit to use the only or default Tempo datasource"
+        },
+        "end": {
+          "type": "string",
+          "description": "End time for the search (RFC3339 format). If not provided will search the past 1 hour. If provided, must be after start."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of traces to return",
+          "default": 20
+        },
+        "query": {
+          "type": "string",
+          "description": "TraceQL query string"
+        },
+        "spss": {
+          "type": "integer",
+          "description": "Maximum number of matching spans to return per span set",
+          "default": 3
+        },
+        "start": {
+          "type": "string",
+          "description": "Start time for the search (RFC3339 format). If not provided will search the past 1 hour. If provided, must be before end."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

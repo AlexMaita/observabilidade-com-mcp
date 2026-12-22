@@ -1,0 +1,54 @@
+# Único endereço que a API conhece. Daqui cada sinal segue para o seu banco.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 80
+  batch:
+    timeout: 1s
+
+connectors:
+  # Conta e mede os pedidos a partir dos rastros. Cada ponto carrega o id de um rastro de exemplo,
+  # e é esse id que leva do gráfico ao rastro no Grafana.
+  span_metrics:
+    histogram:
+      unit: s
+      explicit:
+        buckets: [10ms, 25ms, 50ms, 100ms, 200ms, 300ms, 400ms, 500ms, 600ms, 700ms, 800ms, 1s, 1500ms, 2s, 3s, 4s, 6s, 10s]
+    dimensions:
+      - name: http.route
+    exclude_dimensions: [collector.instance.id]
+    exemplars:
+      enabled: true
+    metrics_flush_interval: 3s
+
+exporters:
+  otlp_http/tempo:
+    endpoint: http://tempo:4318
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+  otlp_http/prometheus:
+    endpoint: http://prometheus:9090/api/v1/otlp
+
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/tempo, span_metrics]
+    metrics:
+      receivers: [otlp, span_metrics]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/loki]

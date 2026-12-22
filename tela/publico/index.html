@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Observabilidade com MCP</title>
+  <link rel="icon" href="/icone.svg">
+  <link rel="stylesheet" href="/estilo.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <h1>Observabilidade com MCP</h1>
+    <p>API de inscrições do Clube Passo Largo</p>
+    <p id="modo" class="modo"></p>
+  </header>
+
+  <p id="erro" class="erro" role="alert" hidden></p>
+
+  <main>
+    <section aria-labelledby="titulo-casos">
+      <h2 id="titulo-casos">Reclamações</h2>
+      <div id="casos" class="casos"></div>
+    </section>
+
+    <section class="caso" aria-labelledby="titulo-percurso">
+      <div class="controles">
+        <h2 id="titulo-percurso">A janela da reclamação</h2>
+        <fieldset class="versao">
+          <legend>Versão da API</legend>
+          <label><input type="radio" name="versao" value="com-defeito" checked> Com defeito</label>
+          <label><input type="radio" name="versao" value="corrigida"> Corrigida</label>
+        </fieldset>
+        <label class="medida">Métrica <select id="medida"></select></label>
+        <button id="comparar" type="button" class="simples" aria-pressed="false">Comparar com a corrigida</button>
+        <button id="investigar" type="button">Investigar</button>
+      </div>
+      <div id="percursos" class="percursos"></div>
+      <ul id="legenda" class="legenda"></ul>
+      <p id="comparacao" class="comparacao" hidden></p>
+      <details id="tabelas" class="tabelas"><summary>Ver os números em tabela</summary><div></div></details>
+
+      <div class="bancada">
+        <section aria-labelledby="titulo-passos">
+          <h3 id="titulo-passos">Passos do investigador</h3>
+          <p id="andamento" class="andamento" role="status"></p>
+          <ol id="passos" class="passos"></ol>
+        </section>
+        <section aria-labelledby="titulo-laudo">
+          <h3 id="titulo-laudo">Laudo</h3>
+          <div id="laudo" class="laudo"></div>
+        </section>
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-placar">
+      <h2 id="titulo-placar">Todas as investigações gravadas</h2>
+      <div id="placar"></div>
+    </section>
+  </main>
+</body>
+</html>
