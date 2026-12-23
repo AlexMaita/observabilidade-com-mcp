@@ -138,7 +138,7 @@ npm run tipos
 npm run test:integracao     # 8 testes, com a pilha ligada, perto de três minutos
 ```
 
-Os 38 testes e a conferência de tipos passam no Windows e no Linux (container `node:24-alpine`).
+Os 38 testes e a conferência de tipos passam no Windows e no Linux (container `node:24-alpine`). Os 8 de integração passam no Windows, com o Docker Desktop, e no Ubuntu do GitHub Actions.
 
 - **Defeitos:** cada um se reproduz com um PostgreSQL embutido (PGlite), some na versão corrigida e volta ao normal depois de recomeçar. Quem chama só recebe o erro genérico.
 - **Investigador:** roda contra um servidor MCP falso e um modelo com roteiro. Evidência inventada, arquivo inventado e laudo que contradiz as medidas são recusados, e o investigador para no teto de idas.
@@ -156,7 +156,7 @@ Os 38 testes e a conferência de tipos passam no Windows e no Linux (container `
 - **O rastro cru das gravações traz o nome da função**, como `gerarSeloCorrigida`, e isso entregaria a resposta. O agente nunca recebeu esse campo, e a API deixou de publicá-lo depois da gravação.
 - **O relógio do container não é o do computador.** A diferença chegou a 1 segundo, para os dois lados. Na tabela do mural, o que ficou antes do início da janela aparece como 0 s.
 - **A pilha é para o seu computador.** Sem senha, sem TLS e com retenção de 24 horas.
-- **Não testado:** pilha e modelo ligados ao mesmo tempo, por falta de memória; a pilha no Linux; macOS; o workflow do GitHub; outros modelos.
+- **Não testado:** pilha e modelo ligados ao mesmo tempo, por falta de memória; macOS; outros modelos.
 
 ## Origem
 
